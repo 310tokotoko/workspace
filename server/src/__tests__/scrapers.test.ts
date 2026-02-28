@@ -168,7 +168,7 @@ describe("BaseScraper — fetchPage リトライ", () => {
     expect(mockedAxios.get).toHaveBeenCalledTimes(2);
   });
 
-  it("リトライも失敗した場合は null を返す (TC-014b)", async () => {
+  it("リトライも失敗した場合はエラーを throw する (TC-014b)", async () => {
     const scraper = new GoogleNewsScraper(fastLimiter);
 
     const timeoutError = new Error("timeout") as any;
@@ -181,9 +181,8 @@ describe("BaseScraper — fetchPage リトライ", () => {
 
     mockedAxios.isAxiosError = vi.fn().mockReturnValue(true);
 
-    const result = await (scraper as any).fetchPage("http://example.com/test");
-
-    expect(result).toBeNull();
+    await expect((scraper as any).fetchPage("http://example.com/test"))
+      .rejects.toThrow("google_news: リクエストがタイムアウトしました");
     expect(mockedAxios.get).toHaveBeenCalledTimes(2);
   });
 });

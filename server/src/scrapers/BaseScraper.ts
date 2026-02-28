@@ -38,11 +38,14 @@ export abstract class BaseScraper {
     const searchUrl = this.buildSearchUrl(companyName);
     const searchHtml = await this.fetchPage(searchUrl);
 
-    if (!searchHtml) {
-      return [];
+    // E-S003: パースエラー — ログ記録してスキップ
+    let articleLinks: ArticleLink[];
+    try {
+      articleLinks = this.parseArticleLinks(searchHtml, companyName);
+    } catch (err) {
+      console.error(`[${this.source}] パースエラー:`, err);
+      throw new Error(`${this.source}: ページ構造の解析に失敗しました`);
     }
-
-    let articleLinks = this.parseArticleLinks(searchHtml, companyName);
 
     if (todayOnly) {
       // 当日公開の記事のみフィルター
@@ -93,8 +96,9 @@ export abstract class BaseScraper {
 
   /**
    * ページを取得する（リトライ1回付き）
+   * エラー時は具体的なメッセージ付きで throw する
    */
-  protected async fetchPage(url: string): Promise<string | null> {
+  protected async fetchPage(url: string): Promise<string> {
     await this.rateLimiter.wait();
 
     try {
@@ -105,35 +109,54 @@ export abstract class BaseScraper {
       });
       return response.data;
     } catch (err) {
-      // タイムアウト時は1回リトライ
-      if (axios.isAxiosError(err) && (err.code === "ECONNABORTED" || err.code === "ETIMEDOUT")) {
-        console.warn(`[${this.source}] タイムアウト。${RETRY_DELAY}ms後にリトライ: ${url}`);
-        await new Promise<void>((resolve) => setTimeout(resolve, RETRY_DELAY));
-        await this.rateLimiter.wait();
+      if (axios.isAxiosError(err)) {
+        // E-S005: 403 アクセス拒否 — リトライせずスキップ
+        if (err.response?.status === 403) {
+          console.error(`[${this.source}] アクセス拒否 (403)。レート制限の可能性: ${url}`);
+          throw new Error(`${this.source}: アクセスが拒否されました`);
+        }
 
-        try {
-          const response = await axios.get<string>(url, {
-            timeout: REQUEST_TIMEOUT,
-            headers: { "User-Agent": USER_AGENT },
-            responseType: "text",
-          });
-          return response.data;
-        } catch {
-          console.error(`[${this.source}] リトライ失敗: ${url}`);
-          return null;
+        // E-S002: タイムアウト — 3秒待機後に1回リトライ
+        if (err.code === "ECONNABORTED" || err.code === "ETIMEDOUT") {
+          console.warn(`[${this.source}] タイムアウト。${RETRY_DELAY}ms後にリトライ: ${url}`);
+          await new Promise<void>((resolve) => setTimeout(resolve, RETRY_DELAY));
+          await this.rateLimiter.wait();
+
+          try {
+            const response = await axios.get<string>(url, {
+              timeout: REQUEST_TIMEOUT,
+              headers: { "User-Agent": USER_AGENT },
+              responseType: "text",
+            });
+            return response.data;
+          } catch {
+            console.error(`[${this.source}] リトライ失敗: ${url}`);
+            throw new Error(`${this.source}: リクエストがタイムアウトしました`);
+          }
+        }
+
+        // E-S001: HTTP エラー（ステータスコード付き）
+        if (err.response) {
+          console.error(`[${this.source}] HTTP ${err.response.status} エラー: ${url}`);
+          throw new Error(`${this.source}: HTTP ${err.response.status} エラー`);
         }
       }
 
       console.error(`[${this.source}] フェッチエラー: ${url}`, err);
-      return null;
+      throw new Error(`${this.source}: ページの取得に失敗しました`);
     }
   }
 
   /**
    * 記事本文を取得する
+   * 個別記事の取得失敗は null を返す（部分的成功を許容）
    */
   protected async fetchArticleContent(url: string): Promise<string | null> {
-    return this.fetchPage(url);
+    try {
+      return await this.fetchPage(url);
+    } catch {
+      return null;
+    }
   }
 
   /**

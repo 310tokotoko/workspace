@@ -160,7 +160,7 @@ describe("BaseScraper — fetchPage リトライ", () => {
       .mockResolvedValueOnce({ data: "<html>retry success</html>" });
 
     // axios.isAxiosError を正しくモック
-    mockedAxios.isAxiosError = vi.fn().mockReturnValue(true);
+    (mockedAxios as any).isAxiosError = vi.fn().mockReturnValue(true);
 
     const result = await (scraper as any).fetchPage("http://example.com/test");
 
@@ -179,7 +179,7 @@ describe("BaseScraper — fetchPage リトライ", () => {
       .mockRejectedValueOnce(timeoutError)
       .mockRejectedValueOnce(new Error("retry also failed"));
 
-    mockedAxios.isAxiosError = vi.fn().mockReturnValue(true);
+    (mockedAxios as any).isAxiosError = vi.fn().mockReturnValue(true);
 
     await expect((scraper as any).fetchPage("http://example.com/test"))
       .rejects.toThrow("google_news: リクエストがタイムアウトしました");

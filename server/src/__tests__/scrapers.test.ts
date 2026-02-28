@@ -1,9 +1,17 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import axios from "axios";
 import { GoogleNewsScraper } from "../scrapers/GoogleNewsScraper.ts";
 import { YahooFinanceScraper } from "../scrapers/YahooFinanceScraper.ts";
 import { NikkeiScraper } from "../scrapers/NikkeiScraper.ts";
 import { YahooNewsScraper } from "../scrapers/YahooNewsScraper.ts";
 import { RateLimiter } from "../utils/rateLimiter.ts";
+
+vi.mock("axios");
+const mockedAxios = vi.mocked(axios, true);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
 
 // テスト用のRateLimiter（待機なし）
 const fastLimiter = new RateLimiter(0);
@@ -134,5 +142,48 @@ describe("YahooNewsScraper", () => {
     const links = (scraper as any).parseArticleLinks(html, "テスト");
     expect(links).toHaveLength(1);
     expect(links[0].url).toContain("/articles/");
+  });
+});
+
+describe("BaseScraper — fetchPage リトライ", () => {
+  it("タイムアウト時に1回リトライされる (TC-014)", async () => {
+    const scraper = new GoogleNewsScraper(fastLimiter);
+
+    // 1回目: タイムアウトエラー
+    const timeoutError = new Error("timeout") as any;
+    timeoutError.code = "ECONNABORTED";
+    timeoutError.isAxiosError = true;
+
+    // 2回目: 成功
+    mockedAxios.get
+      .mockRejectedValueOnce(timeoutError)
+      .mockResolvedValueOnce({ data: "<html>retry success</html>" });
+
+    // axios.isAxiosError を正しくモック
+    mockedAxios.isAxiosError = vi.fn().mockReturnValue(true);
+
+    const result = await (scraper as any).fetchPage("http://example.com/test");
+
+    expect(result).toBe("<html>retry success</html>");
+    expect(mockedAxios.get).toHaveBeenCalledTimes(2);
+  });
+
+  it("リトライも失敗した場合は null を返す (TC-014b)", async () => {
+    const scraper = new GoogleNewsScraper(fastLimiter);
+
+    const timeoutError = new Error("timeout") as any;
+    timeoutError.code = "ECONNABORTED";
+    timeoutError.isAxiosError = true;
+
+    mockedAxios.get
+      .mockRejectedValueOnce(timeoutError)
+      .mockRejectedValueOnce(new Error("retry also failed"));
+
+    mockedAxios.isAxiosError = vi.fn().mockReturnValue(true);
+
+    const result = await (scraper as any).fetchPage("http://example.com/test");
+
+    expect(result).toBeNull();
+    expect(mockedAxios.get).toHaveBeenCalledTimes(2);
   });
 });

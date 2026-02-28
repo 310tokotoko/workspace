@@ -16,7 +16,10 @@ export class NikkeiScraper extends BaseScraper {
     return `https://www.nikkei.com/search?keyword=${query}&volume=10`;
   }
 
-  protected parseArticleLinks(html: string, _companyName: string): ArticleLink[] {
+  protected parseArticleLinks(
+    html: string,
+    _companyName: string,
+  ): ArticleLink[] {
     const $ = this.parseHtml(html);
     const links: ArticleLink[] = [];
 
@@ -32,7 +35,9 @@ export class NikkeiScraper extends BaseScraper {
         : `https://www.nikkei.com${href}`;
 
       // 日付情報の取得
-      const dateEl = $(el).closest("div, li, article").find("time[datetime], span.date, .timestamp");
+      const dateEl = $(el)
+        .closest("div, li, article")
+        .find("time[datetime], span.date, .timestamp");
       const dateAttr = dateEl.attr("datetime") || dateEl.text().trim();
       const publishedAt = this.parseDate(dateAttr);
 

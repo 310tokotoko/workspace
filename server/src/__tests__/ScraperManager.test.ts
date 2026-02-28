@@ -22,11 +22,17 @@ class MockScraper extends BaseScraper {
     this.mockArticles = articles;
   }
 
-  override async scrape(_companyName: string, _todayOnly: boolean = false): Promise<ScrapedArticle[]> {
+  override async scrape(
+    _companyName: string,
+    _todayOnly: boolean = false,
+  ): Promise<ScrapedArticle[]> {
     return this.mockArticles;
   }
 
-  protected parseArticleLinks(_html: string, _companyName: string): ArticleLink[] {
+  protected parseArticleLinks(
+    _html: string,
+    _companyName: string,
+  ): ArticleLink[] {
     return [];
   }
 
@@ -45,7 +51,10 @@ class ErrorScraper extends BaseScraper {
     throw new Error("Request timeout");
   }
 
-  protected parseArticleLinks(_html: string, _companyName: string): ArticleLink[] {
+  protected parseArticleLinks(
+    _html: string,
+    _companyName: string,
+  ): ArticleLink[] {
     return [];
   }
 
@@ -100,7 +109,11 @@ describe("ScraperManager", () => {
     scrapers.set("google_news", new MockScraper("google_news", mockArticles));
 
     const manager = new ScraperManager(configManager, scrapers);
-    const result = await manager.scrapeCompany(testCompany, ["google_news"], "full");
+    const result = await manager.scrapeCompany(
+      testCompany,
+      ["google_news"],
+      "full",
+    );
 
     expect(result.companyId).toBe("test-company-id");
     expect(result.companyName).toBe("テスト企業");
@@ -166,10 +179,10 @@ describe("ScraperManager", () => {
     scrapers.set("yahoo_news", new MockScraper("yahoo_news", mockArticles));
 
     const manager = new ScraperManager(configManager, scrapers);
-    const result = await manager.scrapeCompany(
-      testCompany,
-      ["google_news", "yahoo_news"],
-    );
+    const result = await manager.scrapeCompany(testCompany, [
+      "google_news",
+      "yahoo_news",
+    ]);
 
     expect(result.errors).toHaveLength(1);
     expect(result.errors[0]!.source).toBe("google_news");
@@ -194,12 +207,20 @@ describe("ScraperManager", () => {
     await manager.scrapeCompany(testCompany, ["google_news"], "full");
 
     // 保存されたファイルを確認
-    const articlesDir = path.join(tempDir, "output", "articles", "test-company-id");
+    const articlesDir = path.join(
+      tempDir,
+      "output",
+      "articles",
+      "test-company-id",
+    );
     const files = await fs.readdir(articlesDir);
     expect(files).toHaveLength(1);
     expect(files[0]).toMatch(/\.html$/);
 
-    const content = await fs.readFile(path.join(articlesDir, files[0]!), "utf-8");
+    const content = await fs.readFile(
+      path.join(articlesDir, files[0]!),
+      "utf-8",
+    );
     expect(content).toBe("<html><body>保存テスト</body></html>");
   });
 

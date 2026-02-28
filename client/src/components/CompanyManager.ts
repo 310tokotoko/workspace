@@ -23,9 +23,8 @@ export class CompanyManager {
       this.companies = await apiClient.getCompanies();
       this.errorMessage = "";
     } catch (err) {
-      this.errorMessage = err instanceof ApiError
-        ? err.message
-        : "サーバーに接続できません";
+      this.errorMessage =
+        err instanceof ApiError ? err.message : "サーバーに接続できません";
     }
     this.render();
   }
@@ -50,9 +49,10 @@ export class CompanyManager {
         ${this.errorMessage ? `<p class="error-message">${this.escapeHtml(this.errorMessage)}</p>` : ""}
 
         <h2>登録企業一覧</h2>
-        ${this.companies.length === 0
-          ? '<p class="empty-message">企業が登録されていません</p>'
-          : `<ul class="company-list">${this.companies.map((c, i) => this.renderCompanyItem(c, i)).join("")}</ul>`
+        ${
+          this.companies.length === 0
+            ? '<p class="empty-message">企業が登録されていません</p>'
+            : `<ul class="company-list">${this.companies.map((c, i) => this.renderCompanyItem(c, i)).join("")}</ul>`
         }
       </section>
     `;
@@ -95,7 +95,9 @@ export class CompanyManager {
   private setupEventListeners(): void {
     // 登録ボタン
     const addBtn = document.getElementById("add-company-btn");
-    const input = document.getElementById("company-name-input") as HTMLInputElement | null;
+    const input = document.getElementById(
+      "company-name-input",
+    ) as HTMLInputElement | null;
 
     addBtn?.addEventListener("click", () => this.handleAdd());
     input?.addEventListener("keydown", (e) => {
@@ -103,47 +105,59 @@ export class CompanyManager {
     });
 
     // 編集ボタン
-    this.container?.querySelectorAll<HTMLButtonElement>(".btn-edit").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        this.editingId = btn.dataset.id!;
-        this.render();
+    this.container
+      ?.querySelectorAll<HTMLButtonElement>(".btn-edit")
+      .forEach((btn) => {
+        btn.addEventListener("click", () => {
+          this.editingId = btn.dataset.id!;
+          this.render();
+        });
       });
-    });
 
     // 保存ボタン
-    this.container?.querySelectorAll<HTMLButtonElement>(".btn-save").forEach((btn) => {
-      btn.addEventListener("click", () => this.handleSave(btn.dataset.id!));
-    });
+    this.container
+      ?.querySelectorAll<HTMLButtonElement>(".btn-save")
+      .forEach((btn) => {
+        btn.addEventListener("click", () => this.handleSave(btn.dataset.id!));
+      });
 
     // キャンセルボタン
-    this.container?.querySelectorAll<HTMLButtonElement>(".btn-cancel").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        this.editingId = null;
-        this.render();
-      });
-    });
-
-    // 削除ボタン
-    this.container?.querySelectorAll<HTMLButtonElement>(".btn-delete").forEach((btn) => {
-      btn.addEventListener("click", () => this.handleDelete(btn.dataset.id!));
-    });
-
-    // 編集入力のEnterキー
-    this.container?.querySelectorAll<HTMLInputElement>(".edit-input").forEach((input) => {
-      input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") this.handleSave(input.dataset.id!);
-        if (e.key === "Escape") {
+    this.container
+      ?.querySelectorAll<HTMLButtonElement>(".btn-cancel")
+      .forEach((btn) => {
+        btn.addEventListener("click", () => {
           this.editingId = null;
           this.render();
-        }
+        });
       });
-      // 編集中の入力にフォーカス
-      input.focus();
-    });
+
+    // 削除ボタン
+    this.container
+      ?.querySelectorAll<HTMLButtonElement>(".btn-delete")
+      .forEach((btn) => {
+        btn.addEventListener("click", () => this.handleDelete(btn.dataset.id!));
+      });
+
+    // 編集入力のEnterキー
+    this.container
+      ?.querySelectorAll<HTMLInputElement>(".edit-input")
+      .forEach((input) => {
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") this.handleSave(input.dataset.id!);
+          if (e.key === "Escape") {
+            this.editingId = null;
+            this.render();
+          }
+        });
+        // 編集中の入力にフォーカス
+        input.focus();
+      });
   }
 
   private async handleAdd(): Promise<void> {
-    const input = document.getElementById("company-name-input") as HTMLInputElement;
+    const input = document.getElementById(
+      "company-name-input",
+    ) as HTMLInputElement;
     const name = input.value.trim();
 
     if (!name) {
@@ -157,13 +171,16 @@ export class CompanyManager {
       this.errorMessage = "";
       await this.refresh();
     } catch (err) {
-      this.errorMessage = err instanceof ApiError ? err.message : "登録に失敗しました";
+      this.errorMessage =
+        err instanceof ApiError ? err.message : "登録に失敗しました";
       this.render();
     }
   }
 
   private async handleSave(id: string): Promise<void> {
-    const input = this.container?.querySelector<HTMLInputElement>(`.edit-input[data-id="${id}"]`);
+    const input = this.container?.querySelector<HTMLInputElement>(
+      `.edit-input[data-id="${id}"]`,
+    );
     const name = input?.value.trim();
 
     if (!name) {
@@ -178,7 +195,8 @@ export class CompanyManager {
       this.errorMessage = "";
       await this.refresh();
     } catch (err) {
-      this.errorMessage = err instanceof ApiError ? err.message : "更新に失敗しました";
+      this.errorMessage =
+        err instanceof ApiError ? err.message : "更新に失敗しました";
       this.render();
     }
   }
@@ -187,7 +205,9 @@ export class CompanyManager {
     const company = this.companies.find((c) => c.id === id);
     if (!company) return;
 
-    const confirmed = window.confirm(`「${company.name}」を削除しますか？\n関連する記事も削除されます。`);
+    const confirmed = window.confirm(
+      `「${company.name}」を削除しますか？\n関連する記事も削除されます。`,
+    );
     if (!confirmed) return;
 
     try {
@@ -195,7 +215,8 @@ export class CompanyManager {
       this.errorMessage = "";
       await this.refresh();
     } catch (err) {
-      this.errorMessage = err instanceof ApiError ? err.message : "削除に失敗しました";
+      this.errorMessage =
+        err instanceof ApiError ? err.message : "削除に失敗しました";
       this.render();
     }
   }

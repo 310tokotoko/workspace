@@ -181,8 +181,9 @@ describe("BaseScraper — fetchPage リトライ", () => {
 
     (mockedAxios as any).isAxiosError = vi.fn().mockReturnValue(true);
 
-    await expect((scraper as any).fetchPage("http://example.com/test"))
-      .rejects.toThrow("google_news: リクエストがタイムアウトしました");
+    await expect(
+      (scraper as any).fetchPage("http://example.com/test"),
+    ).rejects.toThrow("google_news: リクエストがタイムアウトしました");
     expect(mockedAxios.get).toHaveBeenCalledTimes(2);
   });
 });

@@ -35,19 +35,27 @@ export class ConfigManager {
    */
   async getConfig(): Promise<AppConfig> {
     try {
-      const config = await this.fileService.readJson<AppConfig>(this.configPath);
+      const config = await this.fileService.readJson<AppConfig>(
+        this.configPath,
+      );
       if (config) {
         return { ...DEFAULT_CONFIG, ...config };
       }
     } catch {
       // JSONパースエラー等 → バックアップから復元を試行
-      console.error("[ConfigManager] config.json の読み込みに失敗。バックアップから復元を試行します");
-      const backup = await this.fileService.restoreFromBackup<AppConfig>(this.configPath);
+      console.error(
+        "[ConfigManager] config.json の読み込みに失敗。バックアップから復元を試行します",
+      );
+      const backup = await this.fileService.restoreFromBackup<AppConfig>(
+        this.configPath,
+      );
       if (backup) {
         await this.saveConfig(backup);
         return { ...DEFAULT_CONFIG, ...backup };
       }
-      console.error("[ConfigManager] バックアップからの復元に失敗。デフォルト設定で初期化します");
+      console.error(
+        "[ConfigManager] バックアップからの復元に失敗。デフォルト設定で初期化します",
+      );
     }
 
     // 新規作成
@@ -159,7 +167,10 @@ export class ConfigManager {
       throw new ValidationError(`Directory does not exist: ${dir}`, 404);
     }
     if (!(await this.fileService.isWritable(dir))) {
-      throw new ValidationError(`No write permission for directory: ${dir}`, 403);
+      throw new ValidationError(
+        `No write permission for directory: ${dir}`,
+        403,
+      );
     }
 
     const config = await this.getConfig();
@@ -180,7 +191,10 @@ export class ConfigManager {
    */
   async setScrapeMode(mode: ScrapeMode): Promise<void> {
     if (mode !== "full" && mode !== "today_only") {
-      throw new ValidationError("Invalid mode. Allowed values: full, today_only", 400);
+      throw new ValidationError(
+        "Invalid mode. Allowed values: full, today_only",
+        400,
+      );
     }
 
     const config = await this.getConfig();

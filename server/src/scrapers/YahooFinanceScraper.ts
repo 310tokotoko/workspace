@@ -16,7 +16,10 @@ export class YahooFinanceScraper extends BaseScraper {
     return `https://finance.yahoo.co.jp/search/?query=${query}`;
   }
 
-  protected parseArticleLinks(html: string, _companyName: string): ArticleLink[] {
+  protected parseArticleLinks(
+    html: string,
+    _companyName: string,
+  ): ArticleLink[] {
     const $ = this.parseHtml(html);
     const links: ArticleLink[] = [];
 
@@ -27,10 +30,16 @@ export class YahooFinanceScraper extends BaseScraper {
 
       if (!href || !title || title.length < 5) return;
 
-      const url = href.startsWith("http") ? href : `https://finance.yahoo.co.jp${href}`;
+      const url = href.startsWith("http")
+        ? href
+        : `https://finance.yahoo.co.jp${href}`;
 
       // 日付の取得
-      const dateText = $(el).parent().find("time, span.date, .dtl").text().trim();
+      const dateText = $(el)
+        .parent()
+        .find("time, span.date, .dtl")
+        .text()
+        .trim();
       const publishedAt = this.parseDateText(dateText);
 
       links.push({ title, url, publishedAt });

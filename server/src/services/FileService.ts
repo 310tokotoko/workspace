@@ -39,7 +39,11 @@ export class FileService {
    * HTMLファイルを保存する
    * @returns 保存先の相対パス（outputDirからの相対）
    */
-  async saveHtml(dir: string, filename: string, content: string): Promise<string> {
+  async saveHtml(
+    dir: string,
+    filename: string,
+    content: string,
+  ): Promise<string> {
     await this.ensureDir(dir);
     const filePath = path.join(dir, filename);
     await fs.writeFile(filePath, content, "utf-8");

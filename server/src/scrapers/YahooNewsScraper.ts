@@ -16,7 +16,10 @@ export class YahooNewsScraper extends BaseScraper {
     return `https://news.yahoo.co.jp/search?p=${query}`;
   }
 
-  protected parseArticleLinks(html: string, _companyName: string): ArticleLink[] {
+  protected parseArticleLinks(
+    html: string,
+    _companyName: string,
+  ): ArticleLink[] {
     const $ = this.parseHtml(html);
     const links: ArticleLink[] = [];
 
@@ -29,7 +32,9 @@ export class YahooNewsScraper extends BaseScraper {
       // フィルター: 記事詳細ページのリンクのみ
       if (!href.includes("/articles/") && !href.includes("/pickup/")) return;
 
-      const url = href.startsWith("http") ? href : `https://news.yahoo.co.jp${href}`;
+      const url = href.startsWith("http")
+        ? href
+        : `https://news.yahoo.co.jp${href}`;
 
       // 日付情報の取得
       const parent = $(el).closest("div, li, article, section");

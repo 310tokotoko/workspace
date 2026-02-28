@@ -98,4 +98,3 @@ class App {
 
 // アプリケーション起動
 new App();
-

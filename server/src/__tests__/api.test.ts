@@ -16,7 +16,12 @@ describe("Companies API", () => {
     const configPath = path.join(tempDir, "config.json");
     await fs.writeFile(
       configPath,
-      JSON.stringify({ outputDir: "", scrapeMode: "today_only", companies: [], articles: [] }),
+      JSON.stringify({
+        outputDir: "",
+        scrapeMode: "today_only",
+        companies: [],
+        articles: [],
+      }),
     );
     const configManager = new ConfigManager(configPath);
     app = createApp({ configManager });
@@ -46,18 +51,14 @@ describe("Companies API", () => {
     });
 
     it("名前が空の場合400を返す", async () => {
-      const res = await request(app)
-        .post("/api/companies")
-        .send({ name: "" });
+      const res = await request(app).post("/api/companies").send({ name: "" });
 
       expect(res.status).toBe(400);
       expect(res.body.error).toBeTruthy();
     });
 
     it("名前なしで400を返す", async () => {
-      const res = await request(app)
-        .post("/api/companies")
-        .send({});
+      const res = await request(app).post("/api/companies").send({});
 
       expect(res.status).toBe(400);
     });
@@ -92,8 +93,9 @@ describe("Companies API", () => {
         .post("/api/companies")
         .send({ name: "削除テスト" });
 
-      const res = await request(app)
-        .delete(`/api/companies/${createRes.body.id}`);
+      const res = await request(app).delete(
+        `/api/companies/${createRes.body.id}`,
+      );
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
@@ -114,7 +116,12 @@ describe("Config API", () => {
     const configPath = path.join(tempDir, "config.json");
     await fs.writeFile(
       configPath,
-      JSON.stringify({ outputDir: "", scrapeMode: "today_only", companies: [], articles: [] }),
+      JSON.stringify({
+        outputDir: "",
+        scrapeMode: "today_only",
+        companies: [],
+        articles: [],
+      }),
     );
     const configManager = new ConfigManager(configPath);
     app = createApp({ configManager });
@@ -193,7 +200,12 @@ describe("Articles API", () => {
     const configPath = path.join(tempDir, "config.json");
     await fs.writeFile(
       configPath,
-      JSON.stringify({ outputDir: "", scrapeMode: "today_only", companies: [], articles: [] }),
+      JSON.stringify({
+        outputDir: "",
+        scrapeMode: "today_only",
+        companies: [],
+        articles: [],
+      }),
     );
     configManager = new ConfigManager(configPath);
     app = createApp({ configManager });

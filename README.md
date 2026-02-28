@@ -13,13 +13,13 @@
 
 ## 技術スタック
 
-| レイヤー | 技術 |
-|---|---|
-| フロントエンド | Vite + TypeScript (Vanilla TS) |
-| バックエンド | Node.js + Express + TypeScript |
-| スクレイピング | axios + cheerio |
-| データ保存 | ローカルファイルシステム (JSON + HTML) |
-| テスト | Vitest + supertest |
+| レイヤー       | 技術                                   |
+| -------------- | -------------------------------------- |
+| フロントエンド | Vite + TypeScript (Vanilla TS)         |
+| バックエンド   | Node.js + Express + TypeScript         |
+| スクレイピング | axios + cheerio                        |
+| データ保存     | ローカルファイルシステム (JSON + HTML) |
+| テスト         | Vitest + supertest                     |
 
 ## セットアップ
 
@@ -100,18 +100,18 @@ npm run test:watch
 
 ## API エンドポイント
 
-| メソッド | パス | 説明 |
-|---|---|---|
-| GET | /api/companies | 企業一覧取得 |
-| POST | /api/companies | 企業登録 |
-| PUT | /api/companies/:id | 企業名更新 |
-| DELETE | /api/companies/:id | 企業削除 |
-| POST | /api/scrape | 単一企業スクレイピング |
-| POST | /api/scrape/all | 全企業一括スクレイピング |
-| GET | /api/articles | 記事一覧取得 |
-| GET | /api/config | 設定取得 |
-| PUT | /api/config/output-dir | 保存先変更 |
-| PUT | /api/config/scrape-mode | モード変更 |
+| メソッド | パス                    | 説明                     |
+| -------- | ----------------------- | ------------------------ |
+| GET      | /api/companies          | 企業一覧取得             |
+| POST     | /api/companies          | 企業登録                 |
+| PUT      | /api/companies/:id      | 企業名更新               |
+| DELETE   | /api/companies/:id      | 企業削除                 |
+| POST     | /api/scrape             | 単一企業スクレイピング   |
+| POST     | /api/scrape/all         | 全企業一括スクレイピング |
+| GET      | /api/articles           | 記事一覧取得             |
+| GET      | /api/config             | 設定取得                 |
+| PUT      | /api/config/output-dir  | 保存先変更               |
+| PUT      | /api/config/scrape-mode | モード変更               |
 
 ## 注意事項
 

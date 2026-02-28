@@ -33,7 +33,10 @@ export class ScraperManager {
   private fileService: FileService;
   private configManager: ConfigManager;
 
-  constructor(configManager: ConfigManager, scrapers?: Map<ScrapingSource, BaseScraper>) {
+  constructor(
+    configManager: ConfigManager,
+    scrapers?: Map<ScrapingSource, BaseScraper>,
+  ) {
     this.configManager = configManager;
     this.fileService = new FileService();
 
@@ -42,8 +45,14 @@ export class ScraperManager {
     } else {
       // サイトごとに個別の RateLimiter を生成
       this.scrapers = new Map<ScrapingSource, BaseScraper>();
-      this.scrapers.set("google_news", new GoogleNewsScraper(new RateLimiter()));
-      this.scrapers.set("yahoo_finance", new YahooFinanceScraper(new RateLimiter()));
+      this.scrapers.set(
+        "google_news",
+        new GoogleNewsScraper(new RateLimiter()),
+      );
+      this.scrapers.set(
+        "yahoo_finance",
+        new YahooFinanceScraper(new RateLimiter()),
+      );
       this.scrapers.set("nikkei", new NikkeiScraper(new RateLimiter()));
       this.scrapers.set("yahoo_news", new YahooNewsScraper(new RateLimiter()));
     }
@@ -101,10 +110,15 @@ export class ScraperManager {
     const newScrapedArticles = allScrapedArticles.filter(
       (sa) => !existingUrls.has(sa.url),
     );
-    const skippedDuplicates = allScrapedArticles.length - newScrapedArticles.length;
+    const skippedDuplicates =
+      allScrapedArticles.length - newScrapedArticles.length;
 
     // 記事メタデータの生成 & HTML保存
-    const newArticles = await this.saveArticles(company, newScrapedArticles, config.outputDir);
+    const newArticles = await this.saveArticles(
+      company,
+      newScrapedArticles,
+      config.outputDir,
+    );
 
     if (newArticles.length > 0) {
       await this.configManager.addArticles(newArticles);

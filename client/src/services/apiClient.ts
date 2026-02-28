@@ -32,7 +32,10 @@ export class ApiClient {
 
   // --- スクレイピング ---
 
-  async startScraping(companyId: string, mode?: ScrapeMode): Promise<ScrapeResult> {
+  async startScraping(
+    companyId: string,
+    mode?: ScrapeMode,
+  ): Promise<ScrapeResult> {
     return this.post<ScrapeResult>("/scrape", { companyId, mode });
   }
 
@@ -58,7 +61,9 @@ export class ApiClient {
   }
 
   async setScrapeMode(mode: ScrapeMode): Promise<{ scrapeMode: ScrapeMode }> {
-    return this.put<{ scrapeMode: ScrapeMode }>("/config/scrape-mode", { mode });
+    return this.put<{ scrapeMode: ScrapeMode }>("/config/scrape-mode", {
+      mode,
+    });
   }
 
   // --- HTTP ヘルパー ---
@@ -95,7 +100,7 @@ export class ApiClient {
     if (!res.ok) {
       let errorMessage: string;
       try {
-        const body = await res.json() as { error?: string };
+        const body = (await res.json()) as { error?: string };
         errorMessage = body.error ?? `HTTP ${res.status} エラー`;
       } catch {
         errorMessage = `HTTP ${res.status} エラー`;

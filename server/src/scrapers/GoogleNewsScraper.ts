@@ -16,7 +16,10 @@ export class GoogleNewsScraper extends BaseScraper {
     return `https://news.google.com/search?q=${query}&hl=ja&gl=JP&ceid=JP:ja`;
   }
 
-  protected parseArticleLinks(html: string, _companyName: string): ArticleLink[] {
+  protected parseArticleLinks(
+    html: string,
+    _companyName: string,
+  ): ArticleLink[] {
     const $ = this.parseHtml(html);
     const links: ArticleLink[] = [];
 

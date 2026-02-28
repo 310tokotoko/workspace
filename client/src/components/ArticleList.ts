@@ -20,12 +20,13 @@ export class ArticleList {
   async refresh(): Promise<void> {
     try {
       this.companies = await apiClient.getCompanies();
-      this.articles = await apiClient.getArticles(this.filterCompanyId || undefined);
+      this.articles = await apiClient.getArticles(
+        this.filterCompanyId || undefined,
+      );
       this.errorMessage = "";
     } catch (err) {
-      this.errorMessage = err instanceof ApiError
-        ? err.message
-        : "サーバーに接続できません";
+      this.errorMessage =
+        err instanceof ApiError ? err.message : "サーバーに接続できません";
     }
     this.render();
   }
@@ -41,19 +42,24 @@ export class ArticleList {
           <label for="company-filter">企業フィルター:</label>
           <select id="company-filter">
             <option value="">全企業</option>
-            ${this.companies.map((c) => `
+            ${this.companies
+              .map(
+                (c) => `
               <option value="${c.id}" ${this.filterCompanyId === c.id ? "selected" : ""}>
                 ${this.escapeHtml(c.name)}
               </option>
-            `).join("")}
+            `,
+              )
+              .join("")}
           </select>
         </div>
 
         ${this.errorMessage ? `<p class="error-message">${this.escapeHtml(this.errorMessage)}</p>` : ""}
 
-        ${this.articles.length === 0
-          ? '<p class="empty-message">記事がありません</p>'
-          : this.renderTable()
+        ${
+          this.articles.length === 0
+            ? '<p class="empty-message">記事がありません</p>'
+            : this.renderTable()
         }
 
         <p class="article-count">合計: ${this.articles.length}件</p>
@@ -106,10 +112,12 @@ export class ArticleList {
   }
 
   private setupEventListeners(): void {
-    document.getElementById("company-filter")?.addEventListener("change", (e) => {
-      this.filterCompanyId = (e.target as HTMLSelectElement).value;
-      this.refresh();
-    });
+    document
+      .getElementById("company-filter")
+      ?.addEventListener("change", (e) => {
+        this.filterCompanyId = (e.target as HTMLSelectElement).value;
+        this.refresh();
+      });
   }
 
   private escapeHtml(str: string): string {

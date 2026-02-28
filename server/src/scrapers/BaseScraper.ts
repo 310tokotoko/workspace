@@ -1,7 +1,10 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
 import type { ScrapingSource } from "../../../shared/types/index.ts";
-import type { ScrapedArticle, ArticleLink } from "../../../shared/types/index.ts";
+import type {
+  ScrapedArticle,
+  ArticleLink,
+} from "../../../shared/types/index.ts";
 import { RateLimiter } from "../utils/rateLimiter.ts";
 
 /** HTTP リクエストのタイムアウト（ミリ秒） */
@@ -34,7 +37,10 @@ export abstract class BaseScraper {
    * @param companyName 企業名
    * @param todayOnly true の場合、当日公開記事のみ（htmlContent なし）
    */
-  async scrape(companyName: string, todayOnly: boolean = false): Promise<ScrapedArticle[]> {
+  async scrape(
+    companyName: string,
+    todayOnly: boolean = false,
+  ): Promise<ScrapedArticle[]> {
     const searchUrl = this.buildSearchUrl(companyName);
     const searchHtml = await this.fetchPage(searchUrl);
 
@@ -112,14 +118,20 @@ export abstract class BaseScraper {
       if (axios.isAxiosError(err)) {
         // E-S005: 403 アクセス拒否 — リトライせずスキップ
         if (err.response?.status === 403) {
-          console.error(`[${this.source}] アクセス拒否 (403)。レート制限の可能性: ${url}`);
+          console.error(
+            `[${this.source}] アクセス拒否 (403)。レート制限の可能性: ${url}`,
+          );
           throw new Error(`${this.source}: アクセスが拒否されました`);
         }
 
         // E-S002: タイムアウト — 3秒待機後に1回リトライ
         if (err.code === "ECONNABORTED" || err.code === "ETIMEDOUT") {
-          console.warn(`[${this.source}] タイムアウト。${RETRY_DELAY}ms後にリトライ: ${url}`);
-          await new Promise<void>((resolve) => setTimeout(resolve, RETRY_DELAY));
+          console.warn(
+            `[${this.source}] タイムアウト。${RETRY_DELAY}ms後にリトライ: ${url}`,
+          );
+          await new Promise<void>((resolve) =>
+            setTimeout(resolve, RETRY_DELAY),
+          );
           await this.rateLimiter.wait();
 
           try {
@@ -137,7 +149,9 @@ export abstract class BaseScraper {
 
         // E-S001: HTTP エラー（ステータスコード付き）
         if (err.response) {
-          console.error(`[${this.source}] HTTP ${err.response.status} エラー: ${url}`);
+          console.error(
+            `[${this.source}] HTTP ${err.response.status} エラー: ${url}`,
+          );
           throw new Error(`${this.source}: HTTP ${err.response.status} エラー`);
         }
       }
@@ -169,7 +183,10 @@ export abstract class BaseScraper {
   /**
    * 検索結果HTMLから記事リンクを抽出する（サイト別実装）
    */
-  protected abstract parseArticleLinks(html: string, companyName: string): ArticleLink[];
+  protected abstract parseArticleLinks(
+    html: string,
+    companyName: string,
+  ): ArticleLink[];
 
   /**
    * 検索URLを生成する（サイト別実装）

@@ -29,7 +29,9 @@ describe("FileService", () => {
     });
 
     it("存在しないファイルの読み込みは null を返す", async () => {
-      const result = await fileService.readJson(path.join(tempDir, "nonexistent.json"));
+      const result = await fileService.readJson(
+        path.join(tempDir, "nonexistent.json"),
+      );
       expect(result).toBeNull();
     });
 
@@ -82,7 +84,9 @@ describe("FileService", () => {
     });
 
     it("存在しないディレクトリでは空配列を返す", async () => {
-      const files = await fileService.listHtmlFiles(path.join(tempDir, "nonexistent"));
+      const files = await fileService.listHtmlFiles(
+        path.join(tempDir, "nonexistent"),
+      );
       expect(files).toEqual([]);
     });
   });
@@ -95,7 +99,9 @@ describe("FileService", () => {
     });
 
     it("存在しないファイルは false を返す", async () => {
-      expect(await fileService.exists(path.join(tempDir, "no.txt"))).toBe(false);
+      expect(await fileService.exists(path.join(tempDir, "no.txt"))).toBe(
+        false,
+      );
     });
   });
 
@@ -108,7 +114,9 @@ describe("FileService", () => {
       // 元ファイルを破壊
       await fs.writeFile(filePath, "invalid json");
 
-      const restored = await fileService.restoreFromBackup<{ version: number }>(filePath);
+      const restored = await fileService.restoreFromBackup<{ version: number }>(
+        filePath,
+      );
       expect(restored?.version).toBe(1);
     });
   });

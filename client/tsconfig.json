@@ -20,7 +20,5 @@
     "types": ["vite/client"]
   },
   "include": ["src/**/*.ts"],
-  "references": [
-    { "path": "../shared" }
-  ]
+  "references": [{ "path": "../shared" }]
 }

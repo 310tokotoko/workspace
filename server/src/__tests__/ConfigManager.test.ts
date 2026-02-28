@@ -64,7 +64,10 @@ describe("ConfigManager", () => {
 
     it("企業名を編集できる (TC-002)", async () => {
       const company = await configManager.addCompany("トヨタ");
-      const updated = await configManager.updateCompany(company.id, "トヨタ自動車");
+      const updated = await configManager.updateCompany(
+        company.id,
+        "トヨタ自動車",
+      );
 
       expect(updated.name).toBe("トヨタ自動車");
       expect(updated.id).toBe(company.id);
@@ -82,8 +85,12 @@ describe("ConfigManager", () => {
     });
 
     it("企業名が空の場合に400エラー (TC-004)", async () => {
-      await expect(configManager.addCompany("")).rejects.toThrow(ValidationError);
-      await expect(configManager.addCompany("   ")).rejects.toThrow(ValidationError);
+      await expect(configManager.addCompany("")).rejects.toThrow(
+        ValidationError,
+      );
+      await expect(configManager.addCompany("   ")).rejects.toThrow(
+        ValidationError,
+      );
 
       try {
         await configManager.addCompany("");
@@ -97,7 +104,9 @@ describe("ConfigManager", () => {
         await configManager.addCompany(`企業_TC005_${i}`);
       }
 
-      await expect(configManager.addCompany("企業_TC005_追加")).rejects.toThrow(ValidationError);
+      await expect(configManager.addCompany("企業_TC005_追加")).rejects.toThrow(
+        ValidationError,
+      );
 
       try {
         await configManager.addCompany("企業_TC005_追加2");
@@ -110,7 +119,9 @@ describe("ConfigManager", () => {
     it("同名企業の登録時に409エラー (TC-006)", async () => {
       await configManager.addCompany("テスト企業_TC006");
 
-      await expect(configManager.addCompany("テスト企業_TC006")).rejects.toThrow(ValidationError);
+      await expect(
+        configManager.addCompany("テスト企業_TC006"),
+      ).rejects.toThrow(ValidationError);
 
       try {
         await configManager.addCompany("テスト企業_TC006");

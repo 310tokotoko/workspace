@@ -1,5 +1,9 @@
 /** スクレイピング対象サイト */
-export type ScrapingSource = "google_news" | "yahoo_finance" | "nikkei" | "yahoo_news";
+export type ScrapingSource =
+  | "google_news"
+  | "yahoo_finance"
+  | "nikkei"
+  | "yahoo_news";
 
 /**
  * スクレイピングモード

@@ -10,7 +10,10 @@ export function createScrapeRouter(configManager: ConfigManager): Router {
   /** POST /api/scrape — 単一企業スクレイピング */
   router.post("/", async (req, res, next) => {
     try {
-      const { companyId, mode } = req.body as { companyId?: string; mode?: ScrapeMode };
+      const { companyId, mode } = req.body as {
+        companyId?: string;
+        mode?: ScrapeMode;
+      };
 
       if (!companyId) {
         res.status(400).json({ error: "companyId is required" });
@@ -24,7 +27,11 @@ export function createScrapeRouter(configManager: ConfigManager): Router {
         return;
       }
 
-      const result = await scraperManager.scrapeCompany(company, undefined, mode);
+      const result = await scraperManager.scrapeCompany(
+        company,
+        undefined,
+        mode,
+      );
       res.json(result);
     } catch (err) {
       if (err instanceof ValidationError) {

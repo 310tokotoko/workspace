@@ -25,9 +25,8 @@ export class SettingsPanel {
       this.errorMessage = "";
       this.successMessage = "";
     } catch (err) {
-      this.errorMessage = err instanceof ApiError
-        ? err.message
-        : "設定の読み込みに失敗しました";
+      this.errorMessage =
+        err instanceof ApiError ? err.message : "設定の読み込みに失敗しました";
     }
     this.isOpen = true;
     this.render();
@@ -93,24 +92,32 @@ export class SettingsPanel {
 
   private setupEventListeners(): void {
     // 閉じるボタン
-    document.getElementById("settings-close")?.addEventListener("click", () => this.close());
+    document
+      .getElementById("settings-close")
+      ?.addEventListener("click", () => this.close());
 
     // オーバーレイクリックで閉じる
-    document.getElementById("settings-overlay")?.addEventListener("click", (e) => {
-      if ((e.target as HTMLElement).id === "settings-overlay") {
-        this.close();
-      }
-    });
+    document
+      .getElementById("settings-overlay")
+      ?.addEventListener("click", (e) => {
+        if ((e.target as HTMLElement).id === "settings-overlay") {
+          this.close();
+        }
+      });
 
     // モード選択
-    this.container?.querySelectorAll<HTMLInputElement>('input[name="settings-mode"]').forEach((radio) => {
-      radio.addEventListener("change", () => {
-        this.scrapeMode = radio.value as ScrapeMode;
+    this.container
+      ?.querySelectorAll<HTMLInputElement>('input[name="settings-mode"]')
+      .forEach((radio) => {
+        radio.addEventListener("change", () => {
+          this.scrapeMode = radio.value as ScrapeMode;
+        });
       });
-    });
 
     // 保存ボタン
-    document.getElementById("settings-save-btn")?.addEventListener("click", () => this.handleSave());
+    document
+      .getElementById("settings-save-btn")
+      ?.addEventListener("click", () => this.handleSave());
   }
 
   private async handleSave(): Promise<void> {
@@ -118,7 +125,9 @@ export class SettingsPanel {
     this.successMessage = "";
 
     try {
-      const outputDirInput = document.getElementById("output-dir-input") as HTMLInputElement;
+      const outputDirInput = document.getElementById(
+        "output-dir-input",
+      ) as HTMLInputElement;
       const newOutputDir = outputDirInput.value.trim();
 
       // 変更があれば保存
@@ -130,7 +139,8 @@ export class SettingsPanel {
       await apiClient.setScrapeMode(this.scrapeMode);
       this.successMessage = "設定を保存しました";
     } catch (err) {
-      this.errorMessage = err instanceof ApiError ? err.message : "設定の保存に失敗しました";
+      this.errorMessage =
+        err instanceof ApiError ? err.message : "設定の保存に失敗しました";
     }
 
     this.render();

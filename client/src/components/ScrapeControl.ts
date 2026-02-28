@@ -1,4 +1,8 @@
-import type { Company, ScrapeResult, ScrapeMode } from "../../../shared/types/index.ts";
+import type {
+  Company,
+  ScrapeResult,
+  ScrapeMode,
+} from "../../../shared/types/index.ts";
 import { apiClient, ApiError } from "../services/apiClient.ts";
 
 type ScrapeStatus = "idle" | "running" | "done" | "error";
@@ -27,9 +31,8 @@ export class ScrapeControl {
       this.scrapeMode = config.scrapeMode;
       this.errorMessage = "";
     } catch (err) {
-      this.errorMessage = err instanceof ApiError
-        ? err.message
-        : "サーバーに接続できません";
+      this.errorMessage =
+        err instanceof ApiError ? err.message : "サーバーに接続できません";
     }
     this.render();
   }
@@ -42,18 +45,23 @@ export class ScrapeControl {
     this.container.innerHTML = `
       <section class="scrape-control">
         <h2>対象企業選択</h2>
-        ${this.companies.length === 0
-          ? '<p class="empty-message">企業が登録されていません。「企業管理」タブから登録してください。</p>'
-          : `
+        ${
+          this.companies.length === 0
+            ? '<p class="empty-message">企業が登録されていません。「企業管理」タブから登録してください。</p>'
+            : `
           <div class="company-select-list">
-            ${this.companies.map((c) => `
+            ${this.companies
+              .map(
+                (c) => `
               <label class="checkbox-label">
                 <input type="checkbox" class="company-checkbox" data-id="${c.id}"
                   ${this.selectedIds.has(c.id) ? "checked" : ""}
                   ${isRunning ? "disabled" : ""} />
                 ${this.escapeHtml(c.name)}
               </label>
-            `).join("")}
+            `,
+              )
+              .join("")}
           </div>
           `
         }
@@ -102,7 +110,9 @@ export class ScrapeControl {
       <div class="results-section">
         <h3>実行結果</h3>
         <ul class="result-list">
-          ${this.results.map((r) => `
+          ${this.results
+            .map(
+              (r) => `
             <li class="result-item">
               <span class="result-status ${r.errors.length > 0 ? "has-errors" : "success"}">
                 ${r.errors.length > 0 ? "⚠️" : "✅"}
@@ -111,11 +121,17 @@ export class ScrapeControl {
               <span class="result-detail">
                 ${r.totalArticles}件取得 (${r.newArticles} 新規 / ${r.skippedDuplicates} スキップ)
               </span>
-              ${r.errors.map((e) => `
+              ${r.errors
+                .map(
+                  (e) => `
                 <div class="result-error">⚠️ ${this.escapeHtml(e.source)}: ${this.escapeHtml(e.message)}</div>
-              `).join("")}
+              `,
+                )
+                .join("")}
             </li>
-          `).join("")}
+          `,
+            )
+            .join("")}
         </ul>
       </div>
     `;
@@ -123,31 +139,39 @@ export class ScrapeControl {
 
   private setupEventListeners(): void {
     // チェックボックス
-    this.container?.querySelectorAll<HTMLInputElement>(".company-checkbox").forEach((cb) => {
-      cb.addEventListener("change", () => {
-        const id = cb.dataset.id!;
-        if (cb.checked) {
-          this.selectedIds.add(id);
-        } else {
-          this.selectedIds.delete(id);
-        }
-        // ボタン状態の更新のみ再描画
-        const btn = document.getElementById("scrape-selected-btn") as HTMLButtonElement | null;
-        if (btn) btn.disabled = this.selectedIds.size === 0;
+    this.container
+      ?.querySelectorAll<HTMLInputElement>(".company-checkbox")
+      .forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const id = cb.dataset.id!;
+          if (cb.checked) {
+            this.selectedIds.add(id);
+          } else {
+            this.selectedIds.delete(id);
+          }
+          // ボタン状態の更新のみ再描画
+          const btn = document.getElementById(
+            "scrape-selected-btn",
+          ) as HTMLButtonElement | null;
+          if (btn) btn.disabled = this.selectedIds.size === 0;
+        });
       });
-    });
 
     // モード選択
-    this.container?.querySelectorAll<HTMLInputElement>('input[name="scrape-mode"]').forEach((radio) => {
-      radio.addEventListener("change", () => {
-        this.scrapeMode = radio.value as ScrapeMode;
+    this.container
+      ?.querySelectorAll<HTMLInputElement>('input[name="scrape-mode"]')
+      .forEach((radio) => {
+        radio.addEventListener("change", () => {
+          this.scrapeMode = radio.value as ScrapeMode;
+        });
       });
-    });
 
     // 選択企業を取得
-    document.getElementById("scrape-selected-btn")?.addEventListener("click", () => {
-      this.handleScrapeSelected();
-    });
+    document
+      .getElementById("scrape-selected-btn")
+      ?.addEventListener("click", () => {
+        this.handleScrapeSelected();
+      });
 
     // 全企業を一括取得
     document.getElementById("scrape-all-btn")?.addEventListener("click", () => {
@@ -163,14 +187,18 @@ export class ScrapeControl {
 
     try {
       for (const companyId of this.selectedIds) {
-        const result = await apiClient.startScraping(companyId, this.scrapeMode);
+        const result = await apiClient.startScraping(
+          companyId,
+          this.scrapeMode,
+        );
         this.results.push(result);
         this.render(); // 逐次表示
       }
       this.status = "done";
     } catch (err) {
       this.status = "error";
-      this.errorMessage = err instanceof ApiError ? err.message : "スクレイピングに失敗しました";
+      this.errorMessage =
+        err instanceof ApiError ? err.message : "スクレイピングに失敗しました";
     }
 
     this.render();
@@ -187,7 +215,8 @@ export class ScrapeControl {
       this.status = "done";
     } catch (err) {
       this.status = "error";
-      this.errorMessage = err instanceof ApiError ? err.message : "スクレイピングに失敗しました";
+      this.errorMessage =
+        err instanceof ApiError ? err.message : "スクレイピングに失敗しました";
     }
 
     this.render();

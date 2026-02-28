@@ -1,8 +1,19 @@
 import { Router } from "express";
+import type { ConfigManager } from "../services/ConfigManager.js";
 
-export const articlesRouter = Router();
+export function createArticlesRouter(configManager: ConfigManager): Router {
+  const router = Router();
 
-// Placeholder — implemented in Phase 2
-articlesRouter.get("/", (_req, res) => {
-  res.json([]);
-});
+  /** GET /api/articles — 記事一覧取得 */
+  router.get("/", async (req, res, next) => {
+    try {
+      const companyId = req.query.companyId as string | undefined;
+      const articles = await configManager.getArticles(companyId);
+      res.json(articles);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  return router;
+}

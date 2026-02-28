@@ -26,3 +26,10 @@ dist-ssr
 # App data
 config.json
 config.json.bak
+
+# TypeScript build info
+*.tsbuildinfo
+
+# TSC emitted declaration-only JS (from emitDeclarationOnly)
+client/vite.config.js
+server/vitest.config.js
